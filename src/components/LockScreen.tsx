@@ -57,13 +57,13 @@ export function LockScreen() {
     window.setTimeout(() => focusAt(0), 0);
   }
 
-  function submit() {
+  function submit(entered: string[] = digits) {
     if (opening) return;
-    const code = digits.join("");
+    const code = entered.join("");
     if (code.length < LENGTH) {
       setError(`Faltan dígitos: la contraseña tiene ${LENGTH}.`);
       setShaking(true);
-      focusAt(digits.findIndex((digit) => digit === ""));
+      focusAt(entered.findIndex((digit) => digit === ""));
       return;
     }
     if (code !== APP_PASSWORD) {
@@ -75,11 +75,17 @@ export function LockScreen() {
     window.setTimeout(unlock, reduce ? 120 : 650);
   }
 
+  /** Fills the boxes and submits on its own once the last empty one gets a digit. */
+  function enter(next: string[]) {
+    setError(null);
+    setDigits(next);
+    if (next.every(Boolean)) submit(next);
+  }
+
   function onChange(index: number, value: string) {
     const digit = value.replace(/\D/g, "").slice(-1);
-    setError(null);
-    setDigits((current) => current.map((existing, position) => (position === index ? digit : existing)));
     if (digit && index < LENGTH - 1) focusAt(index + 1);
+    enter(digits.map((existing, position) => (position === index ? digit : existing)));
   }
 
   function onKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
@@ -103,9 +109,8 @@ export function LockScreen() {
     const pasted = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, LENGTH);
     if (!pasted) return;
     event.preventDefault();
-    setError(null);
-    setDigits(Array.from({ length: LENGTH }, (_, index) => pasted[index] ?? ""));
     focusAt(Math.min(pasted.length, LENGTH - 1));
+    enter(Array.from({ length: LENGTH }, (_, index) => pasted[index] ?? ""));
   }
 
   return (
