@@ -37,5 +37,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # While Pages still says "Deploy from a branch", its own run publishes the raw source. Finish after it.
+      - run: sleep 90
       - id: deployment
         uses: actions/deploy-pages@v4
